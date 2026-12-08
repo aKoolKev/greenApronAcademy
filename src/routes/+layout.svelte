@@ -72,6 +72,17 @@
 <!-- room for the bottom nav on phones -->
 <div class="pb-20 md:pb-0">
 	{@render children()}
+
+	<!-- Signing in is only for the owner (to edit drinks), so it lives down here, not in the nav -->
+	<footer
+		class="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-8 text-sm text-muted"
+	>
+		<span>{APP_NAME}</span>
+		<a href={resolve('/privacy')} class="hover:underline">Privacy</a>
+		{#if !data.user}
+			<a href={resolve('/login')} class="hover:underline">Owner sign in</a>
+		{/if}
+	</footer>
 </div>
 
 <BottomNav />

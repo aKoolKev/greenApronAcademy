@@ -13,9 +13,9 @@ describe('destination (where to go after signing in)', () => {
 		expect(to('/invite/abc?x=1')).toBe('/invite/abc?x=1');
 	});
 
-	it('defaults to /app', () => {
-		expect(to()).toBe('/app');
-		expect(to('')).toBe('/app');
+	it('defaults to /menu', () => {
+		expect(to()).toBe('/menu');
+		expect(to('')).toBe('/menu');
 	});
 
 	it('refuses other sites', () => {
@@ -29,7 +29,7 @@ describe('destination (where to go after signing in)', () => {
 			'javascript:alert(1)',
 			' /app'
 		]) {
-			expect(to(bad), bad).toBe('/app');
+			expect(to(bad), bad).toBe('/menu');
 		}
 	});
 

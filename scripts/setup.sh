@@ -93,7 +93,11 @@ $(echo "$ORGS" | json 'x => x.map(o => "  " + o.id + "  " + o.name).join("\n")')
 	neon env pull --project-id "$PROJECT_ID" --branch "$BRANCH_ID" --file .env \
 		-e DATABASE_URL,NEON_AUTH_BASE_URL >/dev/null
 	# Kept so later runs (and you) know which Neon project this app uses
-	grep -q '^NEON_PROJECT_ID=' .env || printf '\n# Which Neon project this is (scripts/setup.sh)\nNEON_PROJECT_ID=%s\n' "$PROJECT_ID" >> .env
+	# (.env.example already has an empty NEON_PROJECT_ID= line, so fill it in rather than skip it)
+	node -e "
+const fs=require('fs');let s=fs.readFileSync('.env','utf8');
+s=/^NEON_PROJECT_ID=/m.test(s)?s.replace(/^NEON_PROJECT_ID=.*$/m,'NEON_PROJECT_ID='+process.argv[1]):s+'\nNEON_PROJECT_ID='+process.argv[1]+'\n';
+fs.writeFileSync('.env',s)" "$PROJECT_ID"
 fi
 if [ -z "$(envval NEON_AUTH_COOKIE_SECRET)" ]; then
 	SECRET="$(openssl rand -base64 32)"

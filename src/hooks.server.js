@@ -5,7 +5,7 @@ import { themeOrDefault } from '$lib/themes';
 
 // Paths that need a signed-in user. Checked here rather than in a layout load,
 // so form actions and endpoints under them are covered too.
-const PROTECTED = ['/app', '/profile'];
+const PROTECTED = ['/profile'];
 
 /** @param {string} pathname */
 const isProtected = (pathname) =>

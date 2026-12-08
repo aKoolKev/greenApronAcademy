@@ -26,11 +26,12 @@ Any change that adds, removes or changes a feature updates `docs/FEATURES.md` in
 flowchart and a short section. Concise bullets, plain words first, then the file or function.
 Small Mermaid diagrams only when a flow is easier to see than read. Pure refactors need no change.
 
-## Keep the signed-out home page current
+## The home page is the quiz
 
-`src/lib/components/Home/Welcome.svelte` is what visitors see before signing up. When a feature is
-added, changed or removed, update what it highlights in the same PR. Pitch the best features;
-previews show real features built from real components.
+Anyone can practice without an account: `/` is the quiz (`src/routes/+page.svelte`, logic in
+`$lib/quiz.ts`), `/menu` lists every drink. Only the owner signs in (`OWNER_EMAIL`, footer link)
+to add, edit or retire drinks. Drinks are shared content, so the `drinks` table isn't keyed off a
+user.
 
 ## Inputs get a clear button
 

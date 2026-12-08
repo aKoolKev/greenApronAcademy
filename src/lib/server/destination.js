@@ -1,6 +1,6 @@
 /**
  * Where to go after signing in: the page that sent them here (?redirectTo=, set by
- * hooks.server.js and the invite page), or /app. Only paths on this site: a browser reads
+ * hooks.server.js and the invite page), or /menu (signing in is for editing drinks). Only paths on this site: a browser reads
  * "//evil.com" and "/\evil.com" as other sites, so anything that doesn't resolve to our own
  * origin is dropped.
  *
@@ -8,7 +8,7 @@
  */
 export function destination(url) {
 	const to = url.searchParams.get('redirectTo');
-	if (!to?.startsWith('/') || to.startsWith('//') || to.includes('\\')) return '/app';
+	if (!to?.startsWith('/') || to.startsWith('//') || to.includes('\\')) return '/menu';
 	const resolved = new URL(to, url.origin);
-	return resolved.origin === url.origin ? resolved.pathname + resolved.search : '/app';
+	return resolved.origin === url.origin ? resolved.pathname + resolved.search : '/menu';
 }

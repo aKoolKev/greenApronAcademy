@@ -8,18 +8,34 @@ in the browser if the app shows code).
 
 ```mermaid
 flowchart TD
-    V([Visitor]) --> HOME{Signed in?}
-    HOME -- No --> WEL[Welcome page]
-    WEL --> LOGIN[Sign in / Sign up]
-    WEL --> LEGAL[Terms + Privacy]
-    LOGIN --> DASH
-    HOME -- Yes --> DASH[Home]
-    DASH --> APP[App]
-    DASH --> PROF[Profile]
-    PROF --> P1[Name + username]
-    PROF --> P2[Delete account]
-    DASH --> THEME[Themes + light/dark]
+    V([Barista]) --> Q[Practice quiz]
+    V --> M[Menu: every build by size]
+    O([Owner]) --> LOGIN[Owner sign in, footer]
+    LOGIN --> EDIT[Add / edit / retire drinks]
+    EDIT --> DB[(drinks table)]
+    DB --> Q
+    DB --> M
 ```
+
+## Practice quiz
+
+- `/`, no account needed: a random drink in a random size, and one random step of its build. A
+  step asks which one (Which sauce?) and/or how much (How many pumps for a Grande?)
+  (`questionsFor` / `newRound` in `$lib/quiz.ts`).
+- Wrong answers are crossed out with "try again"; the score counts drinks made this visit and how
+  many on the first try. Never the same drink twice in a row.
+- Choices come from the menu lists in `$lib/drinks.ts`, plus anything a drink uses that's not on
+  them, so a new syrup on one drink still shows up as an option.
+
+## Menu and editing drinks
+
+- `/menu`: every drink in the quiz, hot then iced, as a table of steps by size (`DrinkCard`).
+- `drinks` table: name, hot or iced, active, and `steps` (`Step[]`: kind, choice, per-size
+  amounts or one amount). `parseDrink` checks every save: known step kinds, a choice where one is
+  needed, one whole amount per size within the step's range.
+- Owner only (`isOwner`, `OWNER_EMAIL`): Add drink and a pencil per card open `DrinkDialog`
+  (reorder, add, remove steps; switching hot/iced adds or drops the Short size). Turning off
+  "In the quiz" retires a drink; retired ones show only to the owner. Others get a 403.
 
 ## Sign in and accounts
 
@@ -28,11 +44,6 @@ flowchart TD
   `PROTECTED` paths, and makes the `profiles` row on the first visit (`ensureProfile`).
 - After signing in, people go back to where they were headed (`$lib/server/destination.js`, which
   only allows paths on this site).
-
-## Home and Welcome
-
-- Signed out: `Welcome.svelte` pitches the app. Keep it in step with the features.
-- Signed in: a short greeting with a way into `/app`.
 
 ## Profile
 
