@@ -19,6 +19,8 @@
 	let missed = $state(false);
 
 	const question = $derived(round?.questions[at]);
+	// Number answers (1–6) get a row of small centered buttons; words get wider, left-aligned ones
+	const numbers = $derived(question?.options.every((o) => o.length <= 2) ?? false);
 	const done = $derived(Boolean(round && at >= round.questions.length));
 
 	function next() {
@@ -97,8 +99,6 @@
 			{#if question}
 				<fieldset class="flex flex-col gap-3">
 					<legend class="mb-3 font-semibold">{question.prompt}</legend>
-					<!-- Numbers sit centered in a row of small buttons; words get wider, left-aligned ones -->
-					{@const numbers = question.options.every((o) => o.length <= 2)}
 					<div
 						class="grid gap-2 {question.options.length > 6
 							? 'grid-cols-2 sm:grid-cols-3'
