@@ -56,6 +56,10 @@ flowchart TD
 
 ## Themes and layout
 
+- Default theme: Apron (`apron` recipe in `scripts/custom-themes.js`): deep apron green for
+  actions, warm gold second color, mint-and-cream by day and green-black by night. The favicon is a
+  cup on the same green.
+
 - Light, dark or system, picked in the header (`ThemePicker`), drawn before the page paints
   (`app.html`), so nothing flashes.
 - Signature themes (`src/lib/custom-themes/`) and a short pick of Skeleton's; the choice is saved

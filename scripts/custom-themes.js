@@ -37,6 +37,31 @@ const BRIGHT = [0.98, 0.96, 0.94, 0.92, 0.89, 0.86, 0.76, 0.65, 0.54, 0.44, 0.34
 // still, close to true black. Any color can also take its own lightness curve, l.
 export const CUSTOM_THEMES = [
 	{
+		id: 'apron',
+		label: 'Apron',
+		// The app's own default: a barista's green apron. Deep coffeehouse green for actions,
+		// a warm gold second color, soft mint-and-cream paper by day and a deep green-black by
+		// night (the green tint grows toward the dark end)
+		surface: { h: 165, c: [0.012, 0.03] },
+		// Own curve: the middle shade (500, buttons and accents) lands on a deep apron green
+		// near #006241 rather than the default ramp's lighter mint
+		primary: {
+			h: 162,
+			c: 0.11,
+			l: [0.95, 0.9, 0.82, 0.71, 0.59, 0.46, 0.41, 0.36, 0.31, 0.27, 0.22]
+		},
+		secondary: { h: 80, c: 0.1 },
+		tertiary: { h: 172, c: 0.05 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.14 },
+		error: { h: 25, c: 0.18 },
+		vars: {
+			'typo-heading--font-weight': '700',
+			'radius-base': '1rem',
+			'radius-container': '0.875rem'
+		}
+	},
+	{
 		id: 'typewriter',
 		label: 'Typewriter',
 		// A typist's desk: cream paper (carbon black in dark mode), typed letters, and the

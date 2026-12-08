@@ -86,7 +86,7 @@
 								aria-hidden="true"
 							/> Iced{/if}
 					</span>
-					<span class="badge preset-accent-soft font-semibold">{round.size}</span>
+					<span class="badge preset-accent font-semibold">{round.size}</span>
 				</div>
 				<h2 id="drink-name" class="h4 text-balance">{round.drink.name}</h2>
 				<p class="text-sm text-muted">
@@ -97,10 +97,12 @@
 			{#if question}
 				<fieldset class="flex flex-col gap-3">
 					<legend class="mb-3 font-semibold">{question.prompt}</legend>
+					<!-- Numbers sit centered in a row of small buttons; words get wider, left-aligned ones -->
+					{@const numbers = question.options.every((o) => o.length <= 2)}
 					<div
 						class="grid gap-2 {question.options.length > 6
 							? 'grid-cols-2 sm:grid-cols-3'
-							: question.options.every((o) => o.length <= 2)
+							: numbers
 								? 'grid-cols-3 sm:grid-cols-6'
 								: 'grid-cols-2'}"
 					>
@@ -108,13 +110,11 @@
 							{@const wrong = tried.includes(option)}
 							<button
 								type="button"
-								class="btn min-h-11 justify-start text-left whitespace-normal {wrong
-									? 'preset-tonal text-muted line-through'
-									: 'preset-outlined-surface-400-600 hover:preset-tonal'} {question.options.every(
-									(o) => o.length <= 2
-								)
+								class="btn min-h-11 whitespace-normal {numbers
 									? 'justify-center text-center tabular-nums'
-									: ''}"
+									: 'justify-start text-left'} {wrong
+									? 'preset-tonal text-muted line-through'
+									: 'preset-outlined-surface-400-600 hover:preset-tonal'}"
 								disabled={wrong}
 								aria-label={wrong ? `${option}, not it` : option}
 								onclick={() => answer(option)}
