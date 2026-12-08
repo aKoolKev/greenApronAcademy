@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { createAuth, proxyAuth } from '$lib/server/auth';
 import { ensureProfile } from '$lib/server/profiles';
-import { themeOrDefault } from '$lib/themes';
+import { pageTheme, RETRO_COOKIE } from '$lib/themes';
 
 // Paths that need a signed-in user. Checked here rather than in a layout load,
 // so form actions and endpoints under them are covered too.
@@ -36,7 +36,7 @@ export async function handle({ event, resolve }) {
 
 	// Fill in <html data-theme="%theme%"> (src/app.html) with the user's saved
 	// theme, so the page draws in it from the first byte with no flash.
-	const theme = themeOrDefault(event.locals.profile?.theme);
+	const theme = pageTheme(event.locals.profile?.theme, event.cookies.get(RETRO_COOKIE));
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace('%theme%', theme)
 	});

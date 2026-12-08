@@ -59,6 +59,10 @@ flowchart TD
 - Default theme: Apron (`apron` recipe in `scripts/custom-themes.js`): deep apron green for
   actions, warm gold second color, mint-and-cream by day and green-black by night. The favicon is a
   cup on the same green.
+- Retro look: a switch in the footer brings back the app's first look (solid green page, brown
+  drink cards, light-green answer buttons). It's the `retro` theme, saved in a `retro` cookie for a
+  year so it works without an account; `pageTheme` ($lib/themes.js) has the server draw it from
+  the first byte. Off goes back to the saved or default theme (`RetroSwitch.svelte`).
 
 - Light, dark or system, picked in the header (`ThemePicker`), drawn before the page paints
   (`app.html`), so nothing flashes.

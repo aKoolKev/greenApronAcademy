@@ -62,6 +62,29 @@ export const CUSTOM_THEMES = [
 		}
 	},
 	{
+		id: 'retro',
+		label: 'Retro',
+		// The app's first look, for the Retro switch in the footer: a solid apron-green page,
+		// brown drink cards and light-green buttons. Dark first (the old site was only dark).
+		// Own surface curve so the dark-mode cards (900) are the old brown, a little darker so
+		// white text on them passes AA. The green page itself is set in custom-themes/extras.css
+		surface: {
+			h: 55,
+			c: 0.06,
+			l: [0.97, 0.93, 0.86, 0.77, 0.68, 0.6, 0.54, 0.47, 0.42, 0.5, 0.3]
+		},
+		primary: { h: 147, c: 0.14 },
+		secondary: { h: 55, c: 0.06 },
+		tertiary: { h: 162, c: 0.1 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.14 },
+		error: { h: 25, c: 0.18 },
+		vars: {
+			'typo-base--font-family': "Montserrat, 'Avenir Next', system-ui, sans-serif",
+			'typo-heading--font-weight': '800'
+		}
+	},
+	{
 		id: 'typewriter',
 		label: 'Typewriter',
 		// A typist's desk: cream paper (carbon black in dark mode), typed letters, and the

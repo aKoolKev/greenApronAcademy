@@ -8,6 +8,7 @@
 // or sun. Left out = looks good in both.
 export const THEMES = [
 	{ id: 'apron', label: 'Apron', custom: true },
+	{ id: 'retro', label: 'Retro', custom: true, best: 'dark' },
 	{ id: 'typewriter', label: 'Typewriter', custom: true, best: 'light' },
 	{ id: 'paper', label: 'Paper', custom: true, best: 'light' },
 	{ id: 'brutal', label: 'Brutal', custom: true, best: 'light' },
@@ -42,4 +43,19 @@ export function isTheme(id) {
  */
 export function themeOrDefault(id) {
 	return isTheme(id) ? /** @type {string} */ (id) : DEFAULT_THEME;
+}
+
+// The footer's Retro switch: a cookie, so visitors without an account keep the old look too, and
+// the server can draw the page in it from the first byte (hooks.server.js, +layout.server.js)
+export const RETRO_COOKIE = 'retro';
+export const RETRO_THEME = 'retro';
+
+/**
+ * The theme a page draws in: Retro when its switch is on, else the saved theme or the default.
+ *
+ * @param {string | null | undefined} saved the profile's theme
+ * @param {string | undefined} retroCookie the Retro switch's cookie value
+ */
+export function pageTheme(saved, retroCookie) {
+	return retroCookie === '1' ? RETRO_THEME : themeOrDefault(saved);
 }
