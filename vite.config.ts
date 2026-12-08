@@ -1,7 +1,49 @@
 import tailwindcss from '@tailwindcss/vite';
+import adapter from '@sveltejs/adapter-netlify';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-	plugins: [tailwindcss(), sveltekit()]
+	plugins: [
+		tailwindcss(),
+		sveltekit({
+			compilerOptions: {
+				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+				runes: ({ filename }) =>
+					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
+			},
+
+			// Pinned to Netlify (not adapter-auto): the site is built on GitHub Actions and uploaded
+			// with the Netlify CLI (.github/workflows/deploy.yml), where adapter-auto can't tell
+			// it's a Netlify build.
+			adapter: adapter(),
+
+			// Content-Security-Policy: only our own scripts run (SvelteKit adds a nonce to its own
+			// inline ones, and app.html's), and no other site can show the app in a frame.
+			// Styles allow inline: Svelte transitions and Skeleton set style attributes.
+			// A recipe that loads pictures from elsewhere (a bucket, a cover-art API) adds that
+			// host to img-src. Other headers: hooks.server.js.
+			csp: {
+				mode: 'nonce',
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self'],
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': ['self', 'data:', 'blob:'],
+					'font-src': ['self', 'data:'],
+					'connect-src': ['self'],
+					'object-src': ['none'],
+					'base-uri': ['self'],
+					'form-action': ['self'],
+					'frame-ancestors': ['none']
+				}
+			}
+		})
+	],
+
+	// Unit tests (npm test): pure logic next to the code it covers, no browser or database
+	test: {
+		include: ['src/**/*.test.ts'],
+		environment: 'node'
+	}
 });

@@ -1,38 +1,54 @@
-# sv
+# Green Apron Academy
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A drink trainer for new baristas, live at https://greenapronacademy.netlify.app. Pick up a random
+holiday drink in a random size and get one step of its build right: which sauce, how many pumps
+for a Grande, whipped cream or not. Mistakes cost nothing, and no account is needed.
 
-## Creating a project
+- **Practice** (`/`): the quiz, with a score for the visit.
+- **Menu** (`/menu`): every drink's full build, step by step, with amounts for each size.
+- **Editing drinks**: the owner signs in from the footer to add, edit or retire drinks when the
+  menu changes. Drinks live in Neon Postgres.
 
-If you're seeing this, you've probably already done this step. Congrats!
+Built on the shell template ([aKoolKev/sveltekit-starter](https://github.com/aKoolKev/sveltekit-starter)):
+SvelteKit, Skeleton, Neon Postgres and Neon Auth, on Netlify. `CLAUDE.md` has the rules,
+`docs/FEATURES.md` the map of every feature.
 
-```sh
-# create a new project in the current directory
-npx sv create
-
-# create a new project in my-app
-npx sv create my-app
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Run it
 
 ```sh
+npm install
+npm run setup   # safe to rerun: Neon, .env, tables, Netlify env vars, deploy secrets
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+`.env` also needs `OWNER_EMAIL`, the account that can edit drinks (`.env.example`). Set it on
+Netlify too: `npx netlify-cli env:set OWNER_EMAIL <email>`.
 
-To create a production version of your app:
+## Scripts
 
-```sh
-npm run build
-```
+| Command                   | What it does                                       |
+| ------------------------- | -------------------------------------------------- |
+| `npm run setup`           | Neon, Netlify and GitHub setup for a new app       |
+| `npm run dev`             | Dev server with hot reload                         |
+| `npm run check`           | Type-check Svelte + JS                             |
+| `npm run lint` / `format` | Prettier, ESLint, theme and colour checks          |
+| `npm test`                | Unit tests (Vitest)                                |
+| `npm run db:generate`     | Write a migration after editing `schema.js`        |
+| `npm run db:migrate`      | Apply pending migrations to the database in `.env` |
+| `npm run db:studio`       | Browse the database                                |
+| `npm run themes:custom`   | Rebuild the Signature themes                       |
+| `npm run themes:contrast` | Rebuild `theme-contrast.css` after changing themes |
 
-You can preview the production build with `npm run preview`.
+`DATABASE_URL` decides which database a migration changes. If `.env` points at production,
+consider a Neon branch for local work (`neon.ts` makes new branches expire after 7 days).
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## Deploying
+
+- Every push to `main` runs `.github/workflows/deploy.yml`: build on GitHub Actions, upload with
+  the Netlify CLI. The app's own secrets live in Netlify's environment variables.
+- Netlify also needs `NEON_API_KEY` and `NEON_PROJECT_ID` (`npm run setup` sets both), or deleting
+  an account fails: Neon Auth's own delete is switched off, so the server deletes through Neon's
+  API.
+- Run `npm run db:migrate` against production before merging a change that adds a table or
+  column the app reads.
+- On Netlify, never name a variable `AWS_*`: functions run on AWS Lambda, which reserves it.

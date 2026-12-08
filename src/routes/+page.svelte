@@ -1,405 +1,165 @@
+<script lang="ts">
+	import { ArrowRight, Check, CupSoda, Coffee, X } from '@lucide/svelte';
+	import { resolve } from '$app/paths';
+	import { onMount } from 'svelte';
+	import { kindOf } from '$lib/drinks';
+	import { newRound, type Round } from '$lib/quiz';
+	import { pageTitle } from '$lib/title';
 
-<script>
-    //grabbing all the drink datas
-    import {allDrinks} from "$lib/data/drinks.js";
-    import {coldFoams, espressos, milks, sauces, syrups, toppings} from "$lib/data/ingredients.js";
+	// Practice: a random drink in a random size, and one step of its build to get right. Wrong
+	// answers just say try again; the score counts drinks finished this visit.
+	let { data } = $props();
 
-    //using flowbite svelte kit components
-    import {Button, Input, P, Select, Label, Heading, Dropdown, DropdownItem, Card} from "flowbite-svelte";
-    import {ChevronDownOutline} from "flowbite-svelte-icons";
-    import {onMount} from "svelte";
+	let round = $state<Round | null>(null);
+	// Which question of the round we're on, and the answers tried on it
+	let at = $state(0);
+	let tried = $state<string[]>([]);
+	let score = $state(0);
+	let firstTry = $state(0);
+	let missed = $state(false);
 
-    //global vars
-    let randomDrink; //a random drink
-    let drinkStep; // a random step of the random drink
-    let drinkSize; // the size of the random drink
+	const question = $derived(round?.questions[at]);
+	const done = $derived(Boolean(round && at >= round.questions.length));
 
-    let numCorrectDrinks = 0; //current session number of correctly answered drinks (for score feature)
+	function next() {
+		round = newRound(data.drinks, round?.drink.id);
+		at = 0;
+		tried = [];
+		missed = false;
+	}
 
-    //used to populate the user responses for certain drink step
-    let buttonAmount = [1,2,3,4,5,6];
-    let toppingAmountBtn = [1,2,3];
-    let espressoAmountBtn = [1,2,3,4];
-    
+	// Picked in the browser, so the page and the first round don't disagree
+	onMount(next);
 
-    //user's response to the current question
+	function answer(option: string) {
+		if (!question || tried.includes(option)) return;
+		if (option !== question.answer) {
+			tried = [...tried, option];
+			missed = true;
+			return;
+		}
+		at += 1;
+		tried = [];
+		if (round && at >= round.questions.length) {
+			score += 1;
+			if (!missed) firstTry += 1;
+		}
+	}
 
-    let selectValue = ''; //for Select elements
-    let userResponseResult = false; //indicate if user answered correct or not
-
-    let multiPartQuestion = false; //if the question have several parts
-    let hideNextDrinkBtn = true;
-
-
-    //checks user response on Select Elements
-    $: if (selectValue !== '') {
-
-        if(drinkStep === "espresso") {
-            if(selectValue === randomDrink.espresso)
-                successMsg(true);
-            else 
-                successMsg(false);
-        }
-        else if (drinkStep === "coldFoam") {
-            if (selectValue === randomDrink[drinkStep]) 
-                successMsg(true);
-            else 
-                successMsg(false);
-        }
-        else if (drinkStep === "sauce" || "syrup" || "topping") {
-            multiPartQuestion = true;
-            if (selectValue === randomDrink[drinkStep]) 
-                successMsg(true);
-            else 
-                successMsg(false);
-        }
-    }
-
-    //check user response when selecting with number valued buttons
-    function checkAmount(userValue){
-        //translate size text into corresponding index
-        let index;
-
-        if (randomDrink.isHot) {
-            index=0; //Short
-            if (drinkSize === "Tall") index=1;
-            else if (drinkSize === "Grande") index=2;
-            else if (drinkSize === "Venti") index=3;
-        } else {
-            index = 0; // Tall
-            if (drinkSize === "Grande") index=1;
-            else if (drinkSize === "Venti") index=2;
-        }
-
-        //<drinkStep>Amount = #
-            // toppingAmount
-        if (drinkStep === "topping"){
-            if (userValue === randomDrink[drinkStep+'Amount']) successMsg(true);
-            else successMsg(false); 
-        }
-        //<drinkStep> = [] 
-            //frapRoast
-        else if (drinkStep === "frapRoast"){
-            if (userValue == randomDrink[drinkStep][index]) successMsg(true);
-            else successMsg(false);
-        }
-        else { // <drinkStep>Amount = [] 
-            //espresso, sauce, syrup, syrupBaseAmount, concentrate
-            if (userValue == randomDrink[drinkStep+'Amount'][index]) successMsg(true);
-            else successMsg(false);
-        }
-       
-    }
-    
-    //check user response when answering with text value buttons
-    function checkValue(userValue){
-        if (drinkStep === "syrupBase") multiPartQuestion = true;
-
-        if(userValue === randomDrink[drinkStep]) successMsg(true);
-            else successMsg(false);
-    }
-
-
-    //user response feedback
-    function successMsg(val){
-        if (val) { //user answered correctly
-            alert("Good Job!");
-            
-            if(multiPartQuestion && !userResponseResult) { //multi part question
-                userResponseResult = true;
-            } 
-            else if (multiPartQuestion && userResponseResult) { //user answered all multi part correctly
-                numCorrectDrinks++;
-                hideNextDrinkBtn = false;
-
-            } else {
-                // not multi Part Question => Show "Next Drink" btn immediately
-                hideNextDrinkBtn = false;
-                numCorrectDrinks++; //update score
-            }
-        }
-        else //user was incorrect
-            alert("Try Again!");
-    }
-
-
-    // get and display a random drink when page hydrates
-    onMount( ()=>{
-        getDrink();
-    });
-
-    //generate a random drink size based on if it is an hot or cold drink
-    function getRandDrinkSize(){
-        if (!randomDrink) return '';
-
-        let randNum;
-        if (randomDrink.isHot)
-        {
-            randNum = getRandNum(4);
-            switch (randNum) {
-                case 0: drinkSize = "Short"; break;
-                case 1: drinkSize = "Tall"; break;
-                case 2: drinkSize = "Grande"; break;
-                case 3: drinkSize = "Venti"; break;
-            }
-        }
-        else { //cold drink
-            randNum = getRandNum(3);
-            switch (randNum) {
-                case 0: drinkSize = "Tall"; break;
-                case 1: drinkSize = "Grande"; break;
-                case 2: drinkSize = "Venti"; break;
-            }
-        }
-    }
-    
-    //Generate random number between [0, max)
-    function getRandNum (max) {
-        return (Math.floor(Math.random() * max));
-    }
-
-    //select and display a random drink
-    function getDrink(){
-        //display drink's name
-        randomDrink = allDrinks[getRandNum(allDrinks.length)];
-
-        // get random drink size
-        getRandDrinkSize();
-
-        // pick random drink step to quiz
-        drinkStep = randomDrink.steps[getRandNum(randomDrink.steps.length)];
-
-        // reset values for each drink 
-        selectValue ='';
-        userResponseResult = false;
-        hideNextDrinkBtn = true;
-        multiPartQuestion = false;
-    }
+	const stepLabel = $derived(round ? kindOf(round.step.kind).label : '');
+	const stepNumber = $derived(round ? round.stepIndex + 1 : 0);
 </script>
 
-<main class= "text-center text-[#edf5f2]">
-    <h1 class="font-bold uppercase text-4xl m-10">Green Apron Academy</h1>
+<svelte:head>
+	<title>{pageTitle('Practice')}</title>
+</svelte:head>
 
-    <!-- Possible Feature: Menu of game modes or drinks types to practice -->
+<main class="page-enter mx-auto flex max-w-xl flex-col gap-6 px-4 py-6 sm:p-6">
+	<header class="flex flex-wrap items-end justify-between gap-3">
+		<div class="flex flex-col gap-1">
+			<h1 class="h3">Practice drinks</h1>
+			<p class="text-muted">One step of a holiday drink at a time. Mistakes cost nothing here.</p>
+		</div>
+		<p class="text-sm text-muted" aria-live="polite">
+			<span class="text-base font-semibold text-surface-950-50 tabular-nums">{score}</span>
+			made{#if score}, {firstTry} first try{/if}
+		</p>
+	</header>
 
+	{#if !data.drinks.length}
+		<section
+			class="flex flex-col items-center gap-2 card border border-surface-200-800 p-10 text-center"
+		>
+			<p class="font-semibold">No drinks on the menu</p>
+			<p class="text-sm text-muted">The menu is being updated. Check back soon.</p>
+		</section>
+	{:else if round}
+		<section
+			class="flex flex-col gap-5 card preset-filled-surface-100-900 p-5 sm:p-6"
+			aria-labelledby="drink-name"
+		>
+			<div class="flex flex-col gap-2">
+				<div class="flex flex-wrap items-center gap-2 text-sm">
+					<span class="badge preset-tonal">
+						{#if round.drink.isHot}<Coffee class="size-3.5" aria-hidden="true" /> Hot{:else}<CupSoda
+								class="size-3.5"
+								aria-hidden="true"
+							/> Iced{/if}
+					</span>
+					<span class="badge preset-accent-soft font-semibold">{round.size}</span>
+				</div>
+				<h2 id="drink-name" class="h4 text-balance">{round.drink.name}</h2>
+				<p class="text-sm text-muted">
+					Step {stepNumber} of {round.drink.steps.length}: {stepLabel}
+				</p>
+			</div>
 
-    <!-- SCORE FEATURE: displays current number of correct drink cards this session -->
-    <div class="my-4">
-        <h1 class="text-lg font-bold">
-            SCORE: 
-            <span class="text-2xl"> {numCorrectDrinks}</span>
-        </h1>
-    </div>
-    
-    <!-- brown: bg-[#3B3230] -->
-    <Card class="p-4 sm:p-6 md:p-8 bg-[#946f56] mt-10 mx-auto shadow-lg shadow-black">
+			{#if question}
+				<fieldset class="flex flex-col gap-3">
+					<legend class="mb-3 font-semibold">{question.prompt}</legend>
+					<div
+						class="grid gap-2 {question.options.length > 6
+							? 'grid-cols-2 sm:grid-cols-3'
+							: question.options.every((o) => o.length <= 2)
+								? 'grid-cols-3 sm:grid-cols-6'
+								: 'grid-cols-2'}"
+					>
+						{#each question.options as option (option)}
+							{@const wrong = tried.includes(option)}
+							<button
+								type="button"
+								class="btn min-h-11 justify-start text-left whitespace-normal {wrong
+									? 'preset-tonal text-muted line-through'
+									: 'preset-outlined-surface-400-600 hover:preset-tonal'} {question.options.every(
+									(o) => o.length <= 2
+								)
+									? 'justify-center text-center tabular-nums'
+									: ''}"
+								disabled={wrong}
+								aria-label={wrong ? `${option}, not it` : option}
+								onclick={() => answer(option)}
+							>
+								{option}
+							</button>
+						{/each}
+					</div>
+					<p class="min-h-6 text-sm" aria-live="polite">
+						{#if tried.length}
+							<span class="inline-flex items-center gap-1 text-danger">
+								<X class="size-4" aria-hidden="true" /> Not {tried.at(-1)}. Try again.
+							</span>
+						{:else if at > 0}
+							<span class="inline-flex items-center gap-1">
+								<Check class="size-4 text-tint-success" aria-hidden="true" /> Right. One more.
+							</span>
+						{/if}
+					</p>
+				</fieldset>
+			{/if}
 
-    
-    <!-- <div class="flex flex-col mt-15 border border-white w-3/4 mx-auto rounded-xl p-5"> -->
-        
-        <!-- component renders on ssr first, then gets hydrated in browser. prevent component access before randomDrink is "hydrated"  -->
-        {#if randomDrink}
-            
-            <!-- DRINK NAME -->
-            <span class="font-bold text-2xl mb-5">{randomDrink.name}</span>
+			{#if done}
+				<div class="flex flex-col gap-3" aria-live="polite">
+					<p class="flex items-center gap-2 font-semibold">
+						<Check class="size-5 text-tint-success" aria-hidden="true" />
+						{missed ? 'Got it.' : 'Got it on the first try.'}
+						{round.questions.map((q) => q.answer).join(', ')}.
+					</p>
+					<!-- Focus moves to Next drink once the drink is done -->
+					<!-- svelte-ignore a11y_autofocus -->
+					<button type="button" class="btn-primary self-start" onclick={next} autofocus>
+						Next drink <ArrowRight class="size-4" />
+					</button>
+				</div>
+			{:else}
+				<button type="button" class="btn-ghost self-start btn-sm" onclick={next}
+					>Skip this one</button
+				>
+			{/if}
+		</section>
 
-            <!-- RANDOM DRINK SIZE -->
-            <span class="text-lg italic font-bold">({drinkSize})</span>
-            <hr class="mt-2 mb-5">
-
-            <!-- Debug -->
-            <!-- <span class="uppercase">{drinkStep}</span> -->
-
-            {#if drinkStep==="espresso"}
-                <!-- espresso type -->
-                <Label>
-                    <Heading tag="h5" class="m-2">Select Espresso Type</Heading>
-                    <Select class="mt-2"
-                            items={espressos}
-                            bind:value={selectValue}
-                    />
-                </Label>
-                
-                <div class="m-5">
-                    {#if userResponseResult}
-                    <Heading tag="h5" class="m-2">Espresso Amount</Heading>
-                    <div>
-                        {#each espressoAmountBtn as value}
-                            <Button onclick={()=>checkAmount(value)} class="mr-1 mt-1 bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2]">{value}</Button>
-                        {/each}
-                    </div>
-                    {/if}
-                </div>
-
-                {:else if drinkStep === "milk"}
-                    <Heading tag="h5" class="m-2 text-white">Select Milk</Heading>
-                    <div class="m-2">
-                        {#each milks as milk}
-                            <Button color="dark" class="mr-1 mt-1 bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2]" onclick={()=>checkValue(milk.value)} >{milk.name}</Button>
-                        {/each}
-                    </div>
-                {:else if drinkStep === "sauce"}
-                    <Label>
-                        <Heading tag="h5" class="m-2 text-white">Select Sauce</Heading>
-                        <Select class="mt-2" items={sauces} bind:value={selectValue} />
-                    </Label>
-
-                    <div class="m-5">
-                        {#if userResponseResult}
-                            <Heading tag="h5" class="m-2 text-white">Sauce Pump Amount</Heading>
-                            <div>
-                                {#each buttonAmount as value}
-                                    <Button color="dark" onclick={()=>checkAmount(value)} class="mr-1 mt-1 bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2]">{value}</Button>
-                                {/each}
-                            </div>
-                        {/if}
-                    </div>
-                {:else if drinkStep === "syrup"}
-                    <Label>
-                        <Heading tag="h5" class="m-2 text-white">Select Syrup</Heading>
-                        <Select class="mt-2" items={syrups} bind:value={selectValue} />
-                    </Label>
-
-                    <div class="m-5">
-                        {#if userResponseResult}
-                            <Heading tag="h5" class="m-2 text-white">Syrup Pumps Amount</Heading>
-                            <div>
-                                {#each buttonAmount as value}
-                                    <Button color="dark" onclick={()=>checkAmount(value)} class="mr-1 mt-1 bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2]">{value}</Button>
-                                {/each}
-                            </div>
-                        {/if}
-                    </div>
-                {:else if drinkStep === "whippedCream"}
-                    <Heading tag="h5" class="m-2 text-white">Whipped Cream?</Heading>
-                    <div class="m-2">
-                        <Button class="bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2]" onclick={
-                            ()=>{
-                                if(true === randomDrink.whippedCream)
-                                    successMsg(true);
-                                else
-                                    successMsg(false);
-                            }
-                        }>Yes</Button>
-                        <Button class="bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2]" onclick={
-                            (e)=>{
-                                if(false === randomDrink.whippedCream)
-                                    successMsg(true);
-                                else
-                                    successMsg(false);
-                            }
-                        }>No</Button>
-                    </div>
-                {:else if drinkStep === "topping"}
-                    <Label>
-                        <Heading tag="h5" class="text-white">
-                            Select Topping
-                        </Heading>
-                        <Select class="mt-2" items={toppings} bind:value={selectValue} />
-                    </Label>
-
-                    <div class="m-5">
-                            {#if userResponseResult}
-                                <Heading tag="h5" class="text-white m-2">
-                                    Topping Amount
-                                </Heading>
-
-                                <div>
-                                    {#each toppingAmountBtn as value}
-                                        <Button class="bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2] mr-1 mt-1" onclick={()=>checkAmount(value)}>{value}</Button>
-                                    {/each}
-                                </div>
-                            {/if}
-                        </div>
-                {:else if drinkStep === "syrupBase"}
-                    <div>
-                        <Heading tag="h5" class="m-2 text-white">Select Syrup Base</Heading>
-                        <div>
-                            <Button class="bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2]" onclick={()=>checkValue("Creme")}>Creme</Button>
-                            <Button class="bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2]" onclick={()=>checkValue("Coffee")}>Coffee</Button>
-                        </div>
-                    </div>
-
-                    <div class="m-5">
-                        {#if userResponseResult}
-                            <Heading tag="h5" class="m-2 text-white">Syrup Base Amount</Heading>
-                            <div>
-                                {#each buttonAmount as value}
-                                    <Button onclick={()=>checkAmount(value)} class="mr-1 mt-1 bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2]">{value}</Button>
-                                {/each}
-                            </div>
-                        {/if}
-                    </div>
-                {:else if drinkStep === "concentrate"}
-                    <div class="m-2">
-                        <Heading tag="h5" class="m-2 text-white">Select {randomDrink.concentrate} Amount</Heading>
-                        <div>
-                            {#each buttonAmount as value}
-                                <Button color="dark" onclick={()=>checkAmount(value)} class="mr-1 mt-1 bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2]">{value}</Button>
-                            {/each}
-                        </div>
-                    </div>
-                {:else if drinkStep === "frapRoast"}
-                    <div class="m-2">
-                        <Heading tag="h5" class="m-2 text-white">Select Frap Roast Amount</Heading>
-                        <div>
-                            {#each buttonAmount as value}
-                                <Button color="dark" onclick={()=>checkAmount(value)} class="mr-1 mt-1 bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2]">{value}</Button>
-                            {/each}
-                        </div>
-                    </div>
-                {:else if drinkStep === "hotWater"}
-                    <div>
-                        <Heading tag="h5" class="m-2 text-white">Select Hot Water Amount</Heading>
-                        <Button class="bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2] mr-1 mt-1" value="1/2" onclick={
-                            (e)=>{
-                                if(e.target.value === randomDrink.hotWaterAmount) successMsg(true);
-                                else successMsg(false);
-                            }
-                        }>1/2 cup</Button>
-                        <Button class="bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2] mr-1 mt-1" value="Full" onclick={
-                            (e)=>{
-                                if(e.target.value === randomDrink.hotWaterAmount) successMsg(true);
-                                else successMsg(false);
-                            }
-                        }>Full cup</Button>
-                    </div>
-                {:else if drinkStep === "milkAmount"}
-                    <div>
-                        <Heading tag="h5" class="m-2 text-white">Select Milk Amount</Heading>
-                        <Button class="bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2] mr-1 mt-1" value="1/2" onclick={
-                            (e)=>{
-                                if (e.target.value === randomDrink.milkAmount) successMsg(true);
-                                else successMsg(false);
-                            }
-                        }>1/2 cup</Button>
-                        <Button class="bg-[#50af63] text-[#3B3230] text-md font-bold hover:bg-[#edf5f2] mr-1 mt-1" value="Full" onclick={
-                            (e)=>{
-                                if (e.target.value === randomDrink.milkAmount) successMsg(true);
-                                else successMsg(false);
-                            }
-                        }>Full cup</Button>
-                    </div>
-                {:else if drinkStep === "coldFoam"}
-                    <Label>
-                        <Heading tag="h5" class="m-2 text-white">Select Cold Foam</Heading>
-                        <Select class="mt-2" items={coldFoams} bind:value={selectValue} />
-                    </Label>
-                {:else}
-                    <h1>{drinkStep}</h1>
-                    {alert(drinkStep)}
-            {/if}
-
-
-        {/if}
-    
-        {#if !hideNextDrinkBtn}
-            <Button onclick={getDrink} class="m-5 w-fit mx-auto bg-[#50af63] hover:bg-[#edf5f2] text-black animatation animate-pulse">Next Drink</Button>
-        {/if}
-
-        <!-- <Button onclick={checkResponse} class="m-5 w-fit mx-auto" color="red">Check</Button> -->
-    <!-- </div> -->
-    </Card>    
-    
-   
+		<p class="text-center text-sm text-muted">
+			Want the whole build? <a href={resolve('/menu')} class="anchor">See every drink on the menu</a
+			>.
+		</p>
+	{/if}
 </main>
