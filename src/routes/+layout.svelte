@@ -6,6 +6,7 @@
 	import { CircleAlert, CircleCheck, Info, X } from '@lucide/svelte';
 	import { Toast } from '@skeletonlabs/skeleton-svelte';
 	import BottomNav from '$lib/components/BottomNav.svelte';
+	import RetroSwitch from '$lib/components/RetroSwitch.svelte';
 	import ThemePicker from '$lib/components/ThemePicker.svelte';
 	import TopNav from '$lib/components/TopNav.svelte';
 	import { APP_NAME } from '$lib/title';
@@ -79,6 +80,7 @@
 	>
 		<span>{APP_NAME}</span>
 		<a href={resolve('/privacy')} class="hover:underline">Privacy</a>
+		<RetroSwitch />
 		{#if !data.user}
 			<a href={resolve('/login')} class="hover:underline">Owner sign in</a>
 		{/if}

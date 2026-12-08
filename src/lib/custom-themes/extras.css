@@ -239,3 +239,21 @@
 	--clay-lo: color-mix(in oklch, black 35%, transparent);
 	--clay-drop: color-mix(in oklch, black 45%, transparent);
 }
+
+/* Retro: the app's first look had a solid apron-green page behind brown cards. The page color
+   isn't one of the generated shades, so it's set here: pale green by day, #006241 by night. */
+[data-theme='retro'] {
+	--color-root-bg-light: oklch(0.9 0.04 160);
+	--color-root-bg-dark: #006241;
+}
+
+/* Retro answer buttons: the first look's solid light green with dark text, not outlines */
+[data-theme='retro'] fieldset .btn.preset-outlined-surface-400-600 {
+	background-color: var(--color-primary-500);
+	color: var(--color-primary-950);
+	border-color: transparent;
+	font-weight: 700;
+}
+[data-theme='retro'] fieldset .btn.preset-outlined-surface-400-600:hover {
+	background-color: var(--color-primary-300);
+}

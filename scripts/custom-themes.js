@@ -37,6 +37,54 @@ const BRIGHT = [0.98, 0.96, 0.94, 0.92, 0.89, 0.86, 0.76, 0.65, 0.54, 0.44, 0.34
 // still, close to true black. Any color can also take its own lightness curve, l.
 export const CUSTOM_THEMES = [
 	{
+		id: 'apron',
+		label: 'Apron',
+		// The app's own default: a barista's green apron. Deep coffeehouse green for actions,
+		// a warm gold second color, soft mint-and-cream paper by day and a deep green-black by
+		// night (the green tint grows toward the dark end)
+		surface: { h: 165, c: [0.012, 0.03] },
+		// Own curve: the middle shade (500, buttons and accents) lands on a deep apron green
+		// near #006241 rather than the default ramp's lighter mint
+		primary: {
+			h: 162,
+			c: 0.11,
+			l: [0.95, 0.9, 0.82, 0.71, 0.59, 0.46, 0.41, 0.36, 0.31, 0.27, 0.22]
+		},
+		secondary: { h: 80, c: 0.1 },
+		tertiary: { h: 172, c: 0.05 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.14 },
+		error: { h: 25, c: 0.18 },
+		vars: {
+			'typo-heading--font-weight': '700',
+			'radius-base': '1rem',
+			'radius-container': '0.875rem'
+		}
+	},
+	{
+		id: 'retro',
+		label: 'Retro',
+		// The app's first look, for the Retro switch in the footer: a solid apron-green page,
+		// brown drink cards and light-green buttons. Dark first (the old site was only dark).
+		// Own surface curve so the dark-mode cards (900) are the old brown, a little darker so
+		// white text on them passes AA. The green page itself is set in custom-themes/extras.css
+		surface: {
+			h: 55,
+			c: 0.06,
+			l: [0.97, 0.93, 0.86, 0.77, 0.68, 0.6, 0.54, 0.47, 0.42, 0.5, 0.3]
+		},
+		primary: { h: 147, c: 0.14 },
+		secondary: { h: 55, c: 0.06 },
+		tertiary: { h: 162, c: 0.1 },
+		success: { h: 150, c: 0.12 },
+		warning: { h: 75, c: 0.14 },
+		error: { h: 25, c: 0.18 },
+		vars: {
+			'typo-base--font-family': "Montserrat, 'Avenir Next', system-ui, sans-serif",
+			'typo-heading--font-weight': '800'
+		}
+	},
+	{
 		id: 'typewriter',
 		label: 'Typewriter',
 		// A typist's desk: cream paper (carbon black in dark mode), typed letters, and the
