@@ -13,9 +13,8 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 
-			// Pinned to Netlify (not adapter-auto): the site is built on GitHub Actions and uploaded
-			// with the Netlify CLI (.github/workflows/deploy.yml), where adapter-auto can't tell
-			// it's a Netlify build.
+			// Pinned to Netlify (not adapter-auto): the spare deploy builds on GitHub Actions
+			// (.github/workflows/deploy.yml), where adapter-auto can't tell it's a Netlify build.
 			adapter: adapter(),
 
 			// Content-Security-Policy: only our own scripts run (SvelteKit adds a nonce to its own
